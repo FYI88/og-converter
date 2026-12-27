@@ -5,8 +5,10 @@ What changed in each release. The release workflow copies a version's section in
 
 Before tagging `vX.Y.Z`, add a `## [X.Y.Z]` section at the top. The release fails if it's missing.
 
-## [Unreleased]
+## [1.12.0]
 
+- **New logo**: OG Converter has a new app icon and brand mark in the title bar, About page, tray, dialogs, Linux desktop
+  entry and Microsoft Store tiles.
 - **Drag and shake** (Windows): while dragging files or folders, shake the mouse left and right (or up and down) a few
   times to open the **Convert** wheel without pressing a key. It only reacts to real file drags, so games and text
   selections are ignored. On by default; turn it off in **Settings › Advanced › Shake while dragging**.

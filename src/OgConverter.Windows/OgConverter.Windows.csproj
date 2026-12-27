@@ -19,6 +19,8 @@
     <!-- Window/taskbar icon (pack URI) and a loose copy for the tray, which loads it at the exact DPI size -->
     <Resource Include="Assets\og-converter.ico" />
     <None Include="Assets\og-converter.ico" CopyToOutputDirectory="PreserveNewest" />
+    <!-- In-app brand mark (title bar and About) -->
+    <Resource Include="Assets\og-logo.png" />
   </ItemGroup>
 
   <ItemGroup>

@@ -59,15 +59,8 @@
 
                 <!-- Brand -->
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0,0,0">
-                    <Border Width="22" Height="22" CornerRadius="6" Margin="0,0,10,0">
-                        <Border.Background>
-                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                                <GradientStop Color="{DynamicResource BrandStartColor}" Offset="0" />
-                                <GradientStop Color="{DynamicResource BrandEndColor}" Offset="1" />
-                            </LinearGradientBrush>
-                        </Border.Background>
-                        <TextBlock Text="OG" Foreground="{DynamicResource OnAccentBrush}" FontWeight="Bold" FontSize="9.5" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                    </Border>
+                    <Image Width="22" Height="22" Margin="0,0,10,0" Source="pack://application:,,,/Assets/og-logo.png"
+                           RenderOptions.BitmapScalingMode="HighQuality" />
                     <TextBlock Text="OG Converter" FontWeight="SemiBold" FontSize="13" VerticalAlignment="Center" />
                 </StackPanel>
 
@@ -830,15 +823,8 @@
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
-                        <Border Width="56" Height="56" CornerRadius="14" Margin="0,0,18,0">
-                            <Border.Background>
-                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                                    <GradientStop Color="{DynamicResource BrandStartColor}" Offset="0" />
-                                    <GradientStop Color="{DynamicResource BrandEndColor}" Offset="1" />
-                                </LinearGradientBrush>
-                            </Border.Background>
-                            <TextBlock Text="OG" Foreground="{DynamicResource OnAccentBrush}" FontWeight="Bold" FontSize="20" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                        </Border>
+                        <Image Width="56" Height="56" Margin="0,0,18,0" Source="pack://application:,,,/Assets/og-logo.png"
+                               RenderOptions.BitmapScalingMode="HighQuality" />
                         <StackPanel Grid.Column="1" VerticalAlignment="Center">
                             <TextBlock Text="OG Converter" Style="{StaticResource H1}" />
                             <!-- Filled from the assembly version, which the release workflow stamps from the tag -->
@@ -853,7 +839,7 @@
                                 </StackPanel>
                             </Button>
                             <Button Style="{StaticResource AccentButton}" Click="OnOpenRepoClick" Padding="16,7"
-                                    ToolTip="https://github.com/Dr-At0mic/og-converter">
+                                    ToolTip="https://github.com/FYI88/og-converter">
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock Text="&#xE943;" Style="{StaticResource Icon}" FontSize="14" Foreground="{DynamicResource OnAccentBrush}" Margin="0,0,8,0" VerticalAlignment="Center" />
                                     <TextBlock Text="Source code" VerticalAlignment="Center" />

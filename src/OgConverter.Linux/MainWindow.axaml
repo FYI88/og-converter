@@ -88,9 +88,7 @@
                 <Grid ColumnDefinitions="*,Auto,*">
                     <!-- Brand -->
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0,0,0" IsHitTestVisible="False">
-                        <Border Width="22" Height="22" CornerRadius="6" Margin="0,0,10,0" Background="{DynamicResource BrandBrush}">
-                            <TextBlock Text="OG" Foreground="{DynamicResource OnAccentBrush}" FontWeight="Bold" FontSize="9.5" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                        </Border>
+                        <Image Width="22" Height="22" Margin="0,0,10,0" Source="avares://og-converter/Assets/og-logo.png" />
                         <TextBlock Text="OG Converter" FontWeight="SemiBold" FontSize="13" VerticalAlignment="Center" />
                     </StackPanel>
 
@@ -607,9 +605,7 @@
 
                         <!-- Identity -->
                         <Grid Margin="0,0,0,24" ColumnDefinitions="Auto,*,Auto">
-                            <Border Width="56" Height="56" CornerRadius="14" Margin="0,0,18,0" Background="{DynamicResource BrandBrush}">
-                                <TextBlock Text="OG" Foreground="{DynamicResource OnAccentBrush}" FontWeight="Bold" FontSize="20" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                            </Border>
+                            <Image Width="56" Height="56" Margin="0,0,18,0" Source="avares://og-converter/Assets/og-logo.png" />
                             <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                 <TextBlock Text="OG Converter" Classes="H1" />
                                 <!-- Filled from the assembly version, which the release workflow stamps from the tag -->
@@ -622,7 +618,7 @@
                                         <TextBlock Text="Release notes" VerticalAlignment="Center" />
                                     </StackPanel>
                                 </Button>
-                                <Button Theme="{StaticResource AccentButton}" Click="OnOpenRepoClick" Padding="16,7" ToolTip.Tip="https://github.com/Dr-At0mic/og-converter">
+                                <Button Theme="{StaticResource AccentButton}" Click="OnOpenRepoClick" Padding="16,7" ToolTip.Tip="https://github.com/FYI88/og-converter">
                                     <StackPanel Orientation="Horizontal">
                                         <TextBlock Text="{c:Icon E943}" Classes="Icon" FontSize="14" Foreground="{DynamicResource OnAccentBrush}" Margin="0,0,8,0" VerticalAlignment="Center" />
                                         <TextBlock Text="Source code" VerticalAlignment="Center" />

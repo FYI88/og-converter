@@ -1,4 +1,7 @@
 # OG Converter ⚡
+
+<img src="Assets/public/og-logo.png" alt="OG Converter logo" width="96" height="96" align="right" />
+
 > The zero-click offline file converter for Windows and Linux (inspired by Tangerine for Mac).
 
 https://github.com/user-attachments/assets/41b370b5-cd31-4d88-9abf-65ef121058ce

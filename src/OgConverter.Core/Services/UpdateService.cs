@@ -21,9 +21,9 @@ namespace OgConverter.Services
     /// </summary>
     public static class UpdateService
     {
-        public const string RepoUrl = "https://github.com/Dr-At0mic/og-converter";
+        public const string RepoUrl = "https://github.com/FYI88/og-converter";
         public const string ReleasesUrl = RepoUrl + "/releases";
-        private const string LatestApi = "https://api.github.com/repos/Dr-At0mic/og-converter/releases/latest";
+        private const string LatestApi = "https://api.github.com/repos/FYI88/og-converter/releases/latest";
         private const string NewSuffix = ".new";
         private const string OldSuffix = ".old";
 
