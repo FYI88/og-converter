@@ -353,6 +353,9 @@ namespace OgConverter.Models
 
         public string DetailText => !string.IsNullOrEmpty(ResultText) ? $"Copied {ResultText}" : SizeComparisonText;
 
+        /// <summary>Where the file was and when the job ran, for the tooltip in Recent activity.</summary>
+        public string HistoryTip => $"{SourcePath}\n{StartTime:g}";
+
         public string SourceFileName => System.IO.Path.GetFileName(SourcePath);
         public string TargetFileName => System.IO.Path.GetFileName(TargetPath);
 
@@ -385,6 +388,8 @@ namespace OgConverter.Models
         public bool SaveInSameDirectory { get; set; } = true;
         public string CustomOutputDirectory { get; set; } = string.Empty;
         public bool OverwriteExisting { get; set; } = false;
+        /// <summary>Recent activity is still there after a restart (see <see cref="Services.HistoryStore"/>).</summary>
+        public bool KeepHistory { get; set; } = true;
         public string ConvertKey { get; set; } = "Shift";
         public string ToolsKey { get; set; } = "Control";
         public string ActionsKey { get; set; } = "Alt";

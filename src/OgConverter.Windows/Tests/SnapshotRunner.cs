@@ -29,6 +29,8 @@ namespace OgConverter.Tests
             VerificationRunner.CreateDummyPdf(pdf, 12);
 
             // Main window, every tab, at default and large sizes
+            // Sample jobs must not end up in the user's own Recent activity (or theirs in the pictures)
+            MainWindow.HistoryPath = Path.Combine(outDir, "history.json");
             var main = new MainWindow { WindowStartupLocation = WindowStartupLocation.Manual, Left = -20000, Top = -20000, ShowActivated = false, OfferExtras = false };
             main.Show();
             Controls.RadialWheelCanvas.ReduceMotion = true;
