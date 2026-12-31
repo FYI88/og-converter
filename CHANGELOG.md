@@ -11,7 +11,8 @@ Before tagging `vX.Y.Z`, add a `## [X.Y.Z]` section at the top. The release fail
   entry and Microsoft Store tiles.
 - **Drag and shake** (Windows): while dragging files or folders, shake the mouse left and right (or up and down) a few
   times to open the **Convert** wheel without pressing a key. It only reacts to real file drags, so games and text
-  selections are ignored. On by default; turn it off in **Settings › Advanced › Shake while dragging**.
+  selections are ignored. On by default; turn it off or set the **shake sensitivity** (five steps) in
+  **Settings › Advanced**. Contributed by FYI88.
 
 ## [1.11.0]
 
