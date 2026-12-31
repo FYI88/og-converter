@@ -366,9 +366,22 @@ namespace OgConverter.Tests
             foreach (var j in new[] { cancelling, queued, running2, running1 }) history.Remove(j);
             main.CancelAllButton.Visibility = Visibility.Collapsed;
 
+            // Two pins and something to repeat, only for these pictures: the user's own come back below
+            var settings = main.SettingsForTests;
+            var (favorites, lastChoices) = (settings.Favorites, settings.LastChoices);
+            settings.Favorites = new() { "Convert:txt", "Convert:png", "Tools:tool_pdf_merge" };
+            settings.LastChoices = new();
+            WheelFavorites.Remember(pdf, new WheelItem { Id = ConversionEngine.CompressToolId, Mode = WheelMode.Tools }, new ToolParameters { Compression = new CompressionOptions() }, settings);
+            main.RebuildFavorites();
+            main.TabSettings.IsChecked = true;
+            Save(main.FavoritesCard, Path.Combine(outDir, "settings_favorites.png"), null);
+            main.TabOverview.IsChecked = true;
+
             main.LoadFileIntoPlayground(pdf);
             main.PlaygroundWheel.HoveredIndex = 2;
             Save((FrameworkElement)main.Content, Path.Combine(outDir, "main_overview_playground.png"), null);
+            (settings.Favorites, settings.LastChoices) = (favorites, lastChoices);
+            main.OnFavoritesChanged();
 
             // Every wheel template: the app in its colors, each wheel, and the smallest size
             Controls.RadialWheelCanvas.ReduceMotion = true; // MainWindow applied the user's setting

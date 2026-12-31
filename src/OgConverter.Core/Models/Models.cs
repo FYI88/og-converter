@@ -32,6 +32,24 @@ namespace OgConverter.Models
         public WheelMode Mode { get; set; } = WheelMode.Convert;
         public string Category { get; set; } = "General";
         public bool IsHighlighted { get; set; }
+
+        /// <summary>Pinned by the user: comes first on its wheel, with a small star.</summary>
+        public bool IsFavorite { get; set; }
+
+        /// <summary>For the Repeat option: the earlier choice it runs again. Null for every other option.</summary>
+        public RepeatedChoice? Repeats { get; set; }
+    }
+
+    /// <summary>What the Repeat option runs: an option, and its dialog's settings when it has any.</summary>
+    public sealed record RepeatedChoice(WheelItem Option, ToolParameters? Parameters);
+
+    /// <summary>The last choice for a kind of file, as saved for Repeat. Never holds a password.</summary>
+    public class RememberedChoice
+    {
+        public string OptionId { get; set; } = string.Empty;
+        public WheelMode Mode { get; set; }
+        public CompressionOptions? Compression { get; set; }
+        public ArchiveOptions? Archive { get; set; }
     }
 
     public enum PdfSplitMode
@@ -448,6 +466,12 @@ namespace OgConverter.Models
         /// <summary>Last colour and symbol picked in the Folder Icon dialog (names from <see cref="Services.FolderIconLibrary"/>; "" = no symbol).</summary>
         public string LastFolderIconColor { get; set; } = "Blue";
         public string LastFolderIconSymbol { get; set; } = "Star";
+
+        /// <summary>Pinned wheel options in order, as "Convert:pdf" (see <see cref="Services.WheelFavorites"/>).</summary>
+        public System.Collections.Generic.List<string> Favorites { get; set; } = new();
+
+        /// <summary>Last choice for each kind of file, for the Repeat option.</summary>
+        public System.Collections.Generic.Dictionary<string, RememberedChoice> LastChoices { get; set; } = new();
 
         public static readonly string[] AvailableWheelKeys = { "Shift", "Control", "Alt", "Win", "Space" };
 
