@@ -685,6 +685,21 @@
                                 <CheckBox x:Name="StartWithWindowsCheck" Grid.Column="2" Style="{StaticResource ToggleSwitch}" VerticalAlignment="Center"
                                           Checked="OnStartWithWindowsChanged" Unchecked="OnStartWithWindowsChanged" />
                             </Grid>
+                            <Border Style="{StaticResource RowDivider}" />
+                            <Grid Style="{StaticResource SettingRow}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="32" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="&#xE8A0;" Style="{StaticResource Icon}" HorizontalAlignment="Left" />
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                    <TextBlock Text="Keep running when the window is closed" FontWeight="SemiBold" />
+                                    <TextBlock Text="On: closing hides OG Converter in the tray and the wheel keeps working; right-click the tray icon to quit. Off: closing quits." Style="{StaticResource Caption}" Margin="0,2,24,0" />
+                                </StackPanel>
+                                <CheckBox x:Name="CloseToTrayCheck" Grid.Column="2" Style="{StaticResource ToggleSwitch}" IsChecked="True" VerticalAlignment="Center"
+                                          Checked="OnSettingChanged" Unchecked="OnSettingChanged" />
+                            </Grid>
                         </StackPanel>
                     </Border>
 

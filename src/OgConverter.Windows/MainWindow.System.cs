@@ -164,7 +164,7 @@ namespace OgConverter
             try
             {
                 InstallService.LaunchInstalled();
-                Application.Current.Shutdown();
+                ExitApp();
             }
             catch (Win32Exception ex)
             {
@@ -191,7 +191,7 @@ namespace OgConverter
                 MessageBox.Show(this, $"Couldn't finish removing OG Converter:\n{ex.Message}", "Uninstall OG Converter", MessageBoxButton.OK, MessageBoxImage.Warning);
             }
 
-            if (self) Application.Current.Shutdown();
+            if (self) ExitApp();
             else RefreshInstallState();
         }
     }

@@ -16,6 +16,9 @@ namespace OgConverter.Services
             });
         }
 
+        /// <summary>A short message that isn't about a job.</summary>
+        public void ShowInfo(string title, string text, string detail) => new ToastNotificationWindow().ShowInfo(title, text, detail);
+
         /// <summary>
         /// A toast with a progress bar for long-running work; update it with ReportProgress (or ReportBatch).
         /// With <paramref name="onCancel"/>, it has a Cancel button.

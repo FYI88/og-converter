@@ -308,6 +308,7 @@ Open the dashboard from the tray or taskbar and pick **Settings**. Changes are s
 | **Notifications** | Show a notification when done | A small card in the corner with **Open** and the result size |
 | **System** | Install / Uninstall | Per-user install, no admin rights (see [Install, start with Windows, uninstall](#install-start-with-windows-uninstall)) |
 | | Start with Windows | Opens quietly in the tray when you sign in |
+| | Keep running when the window is closed | On (default): closing hides OG Converter in the tray and the wheel keeps working. Right-click the tray icon to quit. Off: closing quits |
 | | Check for updates | Finds the latest release, shows what's new, then downloads, verifies and restarts. Only contacts GitHub when you click |
 | **Advanced** | Shortcut hints under the wheel | Show the `Shift · Ctrl · Alt · Esc` bar under the wheel (off by default) |
 | | Shake while dragging (Windows) | Open the Convert wheel by shaking the mouse during a file drag (on by default) |

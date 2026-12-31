@@ -320,6 +320,12 @@ namespace OgConverter.Tests
             Save((FrameworkElement)toast.Content, Path.Combine(outDir, "toast_failure.png"), Color.FromRgb(0x1E, 0x23, 0x2E));
             toast.Close();
 
+            // The first time the window is closed
+            toast = new ToastNotificationWindow();
+            toast.ShowInfo("OG Converter is still running", "The wheel keeps working from the tray", "To quit, right-click the tray icon");
+            Save((FrameworkElement)toast.Content, Path.Combine(outDir, "toast_tray_notice.png"), Color.FromRgb(0xF3, 0xF4, 0xF6));
+            toast.Close();
+
             // Batch: one toast for every file, with Cancel while it runs
             toast = new ToastNotificationWindow();
             toast.ShowProgress("Converting 10 files to MP4…", pdf, () => { });
@@ -400,7 +406,7 @@ namespace OgConverter.Tests
             TemplateManager.Instance.Apply(originalTemplate);
             main.TabOverview.IsChecked = true;
 
-            main.Close();
+            main.ExitApp();
         }
 
         private static void Save(FrameworkElement element, string path, Color? backdrop)

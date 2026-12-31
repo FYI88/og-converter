@@ -65,6 +65,29 @@ namespace OgConverter.Services
         [DllImport("user32.dll", CharSet = CharSet.Unicode)]
         private static extern int RegisterWindowMessage(string lpString);
 
+        [DllImport("user32.dll")]
+        private static extern IntPtr CreatePopupMenu();
+
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+        private static extern bool AppendMenu(IntPtr menu, uint flags, nint id, string? text);
+
+        [DllImport("user32.dll")]
+        private static extern int TrackPopupMenu(IntPtr menu, uint flags, int x, int y, int reserved, IntPtr hwnd, IntPtr rect);
+
+        [DllImport("user32.dll")]
+        private static extern bool DestroyMenu(IntPtr menu);
+
+        [DllImport("user32.dll")]
+        private static extern bool SetForegroundWindow(IntPtr hwnd);
+
+        [DllImport("user32.dll")]
+        private static extern bool PostMessage(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam);
+
+        private const uint MF_STRING = 0x0000;
+        private const uint MF_SEPARATOR = 0x0800;
+        private const uint TPM_RIGHTBUTTON = 0x0002;
+        private const uint TPM_RETURNCMD = 0x0100;
+
         private const uint IMAGE_ICON = 1;
         private const uint LR_LOADFROMFILE = 0x00000010;
         private const int SM_CXSMICON = 49;
@@ -79,6 +102,8 @@ namespace OgConverter.Services
         private bool _ownsIcon;
 
         public event Action? TrayClicked;
+        public event Action? PreviewWheelRequested;
+        public event Action? QuitRequested;
 
         public void Initialize(Window window)
         {
@@ -191,14 +216,50 @@ namespace OgConverter.Services
             if (msg == WM_TRAYICON)
             {
                 int mouseMsg = (int)lParam;
-                if (mouseMsg is WM_LBUTTONUP or WM_RBUTTONUP)
+                if (mouseMsg == WM_LBUTTONUP)
                 {
                     TrayClicked?.Invoke();
+                    handled = true;
+                }
+                else if (mouseMsg == WM_RBUTTONUP)
+                {
+                    ShowMenu();
                     handled = true;
                 }
             }
 
             return IntPtr.Zero;
+        }
+
+        /// <summary>The icon's right-click menu, at the mouse.</summary>
+        private void ShowMenu()
+        {
+            const int open = 1, preview = 2, quit = 3;
+            IntPtr menu = CreatePopupMenu();
+            if (menu == IntPtr.Zero) return;
+
+            int choice;
+            try
+            {
+                AppendMenu(menu, MF_STRING, open, "&Open OG Converter");
+                AppendMenu(menu, MF_STRING, preview, "&Preview the wheel");
+                AppendMenu(menu, MF_SEPARATOR, 0, null);
+                AppendMenu(menu, MF_STRING, quit, "&Quit");
+
+                // Without this (and the empty message after) the menu wouldn't close on a click elsewhere
+                SetForegroundWindow(_hwnd);
+                GlobalHookService.GetCursorPos(out var at);
+                choice = TrackPopupMenu(menu, TPM_RIGHTBUTTON | TPM_RETURNCMD, at.X, at.Y, 0, _hwnd, IntPtr.Zero);
+                PostMessage(_hwnd, 0, IntPtr.Zero, IntPtr.Zero);
+            }
+            finally
+            {
+                DestroyMenu(menu);
+            }
+
+            if (choice == open) TrayClicked?.Invoke();
+            else if (choice == preview) PreviewWheelRequested?.Invoke();
+            else if (choice == quit) QuitRequested?.Invoke();
         }
 
         public void RemoveIcon()
