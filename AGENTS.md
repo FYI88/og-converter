@@ -32,6 +32,7 @@ Welcome to the **og-converter** workspace. Every AI agent (Google Antigravity, C
 To ensure zero context loss when switching between different AI agents or sessions:
 
 1. **Before starting a task**:
+   - Read [HANDOFF.md](HANDOFF.md) at the start of every project thread and before taking on a new task in an existing thread.
    - Check the `docs/agent-log/` directory.
    - Read the most recent log file to understand what was accomplished, what decisions were made, and what state the workspace was left in.
 
@@ -47,6 +48,8 @@ To ensure zero context loss when switching between different AI agents or sessio
      - Key decisions and rationales (especially user answers)
      - Test and verification status
      - Clear handover notes / action items for the next agent
+   - Update [HANDOFF.md](HANDOFF.md) whenever a feature, fix, decision, verification result, release, or blocker changes the project state. Record any pending work before switching threads.
+   - Commit the handoff and agent log with the relevant task changes and push the commits to the `FYI88/og-converter` fork before closing the task. Use the task branch for PR work. Keep credentials and private machine details out of the public repository.
 
 ---
 
