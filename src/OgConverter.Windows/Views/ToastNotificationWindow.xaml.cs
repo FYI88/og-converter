@@ -118,11 +118,32 @@ namespace OgConverter.Views
             _autoCloseTimer.Start();
         }
 
+        /// <summary>Places taken by the open notifications, counted up from the bottom-right corner. UI thread only.</summary>
+        private static readonly System.Collections.Generic.HashSet<int> TakenPlaces = new();
+        private int _place = -1;
+
+        /// <summary>
+        /// Shows the toast in the lowest free place. It stays there until it closes, also when others close, so its
+        /// buttons never move away from under the mouse.
+        /// </summary>
         private void PlaceAndShow()
         {
+            if (_place < 0)
+            {
+                _place = 0;
+                while (!TakenPlaces.Add(_place)) _place++;
+                Closed += (_, _) => TakenPlaces.Remove(_place);
+            }
+
+            // The window has a 12 px margin for its shadow; neighbors may share it
+            const double shadow = 12, edge = 16;
             var workArea = SystemParameters.WorkArea;
-            Left = workArea.Right - Width - 16;
-            Top = workArea.Bottom - Height - 16;
+            double stepX = Width - shadow, stepY = Height - shadow;
+            int perColumn = Math.Max(1, (int)((workArea.Height - edge - shadow) / stepY));
+            int columns = Math.Max(1, (int)((workArea.Width - edge - shadow) / stepX));
+            // With the whole screen full, start over from the corner
+            Left = workArea.Right - Width - edge - _place / perColumn % columns * stepX;
+            Top = workArea.Bottom - Height - edge - _place % perColumn * stepY;
             if (!IsVisible) Show();
         }
 
