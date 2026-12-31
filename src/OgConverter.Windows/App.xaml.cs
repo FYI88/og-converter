@@ -46,6 +46,8 @@ namespace OgConverter
             {
                 // Headless: report and exit with a code instead of showing an error dialog nobody can close
                 int exitCode = 0;
+                // Otherwise closing a test's last window ends the app with 0, whatever happens after
+                ShutdownMode = ShutdownMode.OnExplicitShutdown;
                 string templateTestDir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "og-template-test-" + Guid.NewGuid().ToString("N")[..8]);
                 Tests.TemplateVerification.IsolateTemplatesFolder(templateTestDir);
                 try
@@ -53,7 +55,8 @@ namespace OgConverter
                     // "--test markdown,everyday" runs just those sections
                     string[]? only = e.Args.Length > 1 ? e.Args[1].Split(',', StringSplitOptions.RemoveEmptyEntries) : null;
                     Task.Run(async () => await Tests.VerificationRunner.RunSelfTestAsync(only, Tests.WindowsSelfTests.Suites)).GetAwaiter().GetResult();
-                    // Renders WPF visuals, so it runs here on the UI (STA) thread
+                    // These render WPF visuals, so they run here on the UI (STA) thread
+                    if (only == null || Array.IndexOf(only, "notifications") >= 0) Tests.NotificationVerification.Run();
                     if (only == null) Tests.TemplateVerification.Run(templateTestDir);
                 }
                 catch (Exception ex)
