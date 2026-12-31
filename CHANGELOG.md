@@ -5,6 +5,29 @@ What changed in each release. The release workflow copies a version's section in
 
 Before tagging `vX.Y.Z`, add a `## [X.Y.Z]` section at the top. The release fails if it's missing.
 
+## [Unreleased]
+
+- **Remove EXIF** now really removes the metadata: it used to report success but leave camera and GPS tags in JPEG,
+  WebP and TIFF pictures. It takes them out at byte level without re-encoding, keeping orientation and colour profile;
+  PNG and GIF text blocks go too, and these formats no longer need FFmpeg.
+- **Extract** now follows the output folder in **Settings › Output**, and no longer replaces files in an existing
+  folder while **Replace existing files** is off: it adds a number to the folder name instead.
+- **Transparent pictures to JPG or AVIF** now get a white background, as Compress already did, instead of black.
+- **720p** now works on WebM (encoded as VP9), handles upright phone videos and never enlarges a video that is already
+  smaller than 720p.
+- **MKV → MP4 and other MP4 conversions** now copy H.264 video and AAC audio when they already fit, instead of
+  re-encoding: about half a second for a 60 s 1080p clip instead of 35 s, with no quality loss.
+- **Notifications** now stack instead of covering each other, and stay in their place until closed.
+- **Closing the window** now hides OG Converter to the tray so the wheel keeps working. Right-click the tray icon for
+  **Open**, **Preview the wheel** and **Quit**; **Quit** asks first while jobs are running. Turn it off in
+  **Settings › System**.
+- **Recent activity** is kept after a restart: the last 100 jobs (names, sizes and errors only, never copied text or
+  passwords) are saved in `history.json`. **Clear** and the switch in **Settings › Output** remove the file.
+- **Favorites and Repeat**: pin options to put them first on their wheel by right-clicking one in **Try it here**, or
+  in **Settings › Favorites**. The **Repeat** slice runs your last choice for that kind of file again with the same
+  Compress or Archive settings and no dialog; passwords are never remembered. **Try it here** now shows all three
+  wheels.
+
 ## [1.12.0]
 
 - **New logo**: OG Converter has a new app icon and brand mark in the title bar, About page, tray, dialogs, Linux desktop
