@@ -85,6 +85,11 @@ Quick file actions: Copy Path, Show in Explorer, Terminal, SHA-256, Duplicate, A
 
 ![Actions wheel (Alt) on a PDF](Assets/public/og-short-cut-actions.png)
 
+### Favorites and Repeat (Windows)
+Pin the options you use most and they come first on their wheel: right-click one in **Home > Try it here**, or use **Settings > Favorites**.
+**Repeat** is the last slice: it runs your last choice for the same kind of file again, with the same Compress or Archive settings and no
+dialog. It isn't offered for choices that depend on the file, such as Crop, or that need a password.
+
 Press `Esc` at any time to close the wheel.
 
 The bar under the wheel lists these keys. It shrinks with the wheel. It is hidden by default; turn it on in **Settings › Advanced › Shortcut hints under the wheel** while you learn the keys.
@@ -305,6 +310,7 @@ Open the dashboard from the tray or taskbar and pick **Settings**. Changes are s
 | **Wheel** | Size | 40–135%. Small wheels show short labels or icons only |
 | | Close when the shortcut key is released | On: hold the key while you choose; letting go cancels. Off: the wheel stays open until you drop the file or press `Esc` |
 | | Sound feedback | A soft tick when moving between options and switching wheels |
+| **Favorites** | Pinned options | Come first on their wheel, starting at the top, for every file type that has them. Pin here, or right-click an option in **Home > Try it here** |
 | **Notifications** | Show a notification when done | A small card in the corner with **Open** and the result size |
 | **System** | Install / Uninstall | Per-user install, no admin rights (see [Install, start with Windows, uninstall](#install-start-with-windows-uninstall)) |
 | | Start with Windows | Opens quietly in the tray when you sign in |

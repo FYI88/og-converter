@@ -85,6 +85,9 @@ namespace OgConverter.Views
             SetWindowLong(helper.Handle, GWL_EXSTYLE, exStyle | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE);
         }
 
+        /// <summary>The user's pinned options and last choices; without them the wheel shows the plain options.</summary>
+        public AppSettings? Settings { get; set; }
+
         public string? CurrentFilePath => _currentFilePath;
         public WheelMode CurrentMode => _currentMode;
 
@@ -327,7 +330,7 @@ namespace OgConverter.Views
             string filePath = files[0];
             _currentFiles = files;
             _currentFilePath = filePath;
-            var items = FormatRegistry.GetWheelItems(filePath, _currentMode);
+            var items = Settings != null ? WheelFavorites.Arrange(filePath, _currentMode, Settings) : FormatRegistry.GetWheelItems(filePath, _currentMode);
             WheelCanvas.Items = items;
             WheelCanvas.HoveredIndex = -1;
 

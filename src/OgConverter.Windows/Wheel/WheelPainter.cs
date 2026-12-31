@@ -257,6 +257,8 @@ namespace OgConverter.Wheel
             double y = at.Y - blockH / 2.0;
             dc.DrawText(glyph, new Point(at.X - glyph.Width / 2.0, y));
             dc.DrawText(text, new Point(at.X - maxWidth / 2.0, y + glyph.Height + gap));
+            if (item.IsFavorite)
+                dc.DrawText(Text("\uE735", IconFace, 8 * ts, glyphBrush, ppd), new Point(at.X + glyph.Width / 2.0 + f.Scale, y - 2 * f.Scale));
         }
 
         /// <summary>Label width that fits a slice at radius <paramref name="r"/>.</summary>

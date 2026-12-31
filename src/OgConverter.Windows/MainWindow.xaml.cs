@@ -55,6 +55,7 @@ namespace OgConverter
             SetupOverlay();
             SetupTray();
             SetupPlaygroundWheelInteraction();
+            SetupFavorites();
             SetupTemplates();
             RefreshInstallState();
             SetupUpdates();
@@ -230,6 +231,10 @@ namespace OgConverter
         {
             _overlay.FileActionRequested += async (files, option) =>
             {
+                // Repeat stands for an earlier choice, with its dialog already answered
+                ToolParameters? repeated = option.Repeats?.Parameters;
+                option = option.Repeats?.Option ?? option;
+
                 // Several pictures to PDF: ask whether they go into one PDF or one each
                 if (files.Count > 1 && ConversionEngine.IsPicturesToPdf(files, option))
                 {
@@ -248,8 +253,8 @@ namespace OgConverter
                 // Merge takes all the dragged PDFs as one job; instant actions (terminal, reveal, copy path) stay on the
                 // first file rather than opening a window per file, except Folder Icon, which gives every folder the icon
                 if (files.Count == 1 || option.Id == "tool_pdf_merge" || (!ShowsProgress(option) && option.Id != ConversionEngine.FolderIconActionId))
-                    await ProcessJobAsync(files[0], option, files);
-                else await ProcessBatchAsync(files, option);
+                    await ProcessJobAsync(files[0], option, files, repeated);
+                else await ProcessBatchAsync(files, option, repeated);
             };
         }
 
@@ -284,6 +289,8 @@ namespace OgConverter
                 if (_settingsService.Current.ShowToastOnComplete) _notifyService.ShowCompleted(failed);
                 return;
             }
+
+            RememberChoice(filePath, option, parameters);
 
             // Conversions and tools can take minutes (video): show live progress in Recent activity and a toast
             // until the result replaces them. Actions are instant and skip this, except packing an archive or a
@@ -328,9 +335,10 @@ namespace OgConverter
 
         /// <summary>
         /// Several dropped files, one option: asks for any tool input up front, then queues one job per file
-        /// (<see cref="JobQueue"/> decides how many run at once) under a single progress toast.
+        /// (<see cref="JobQueue"/> decides how many run at once) under a single progress toast. <paramref name="repeated"/>
+        /// is the input for the first file's kind when Repeat already has it.
         /// </summary>
-        private async Task ProcessBatchAsync(IReadOnlyList<string> files, WheelItem option)
+        private async Task ProcessBatchAsync(IReadOnlyList<string> files, WheelItem option, ToolParameters? repeated = null)
         {
             var settings = _settingsService.Current;
             var failed = new List<ConversionJob>();
@@ -338,6 +346,8 @@ namespace OgConverter
 
             // Compress (per kind of file) and Zip ask once for the batch; the other dialogs depend on the file itself
             var shared = new Dictionary<string, ToolParameters?>();
+            if (repeated?.Compression != null) shared["compress:" + (CompressionService.KindOf(files[0]) ?? CompressionKind.General)] = repeated;
+            if (repeated?.Archive != null) shared["act_zip"] = repeated;
             foreach (string file in files)
             {
                 // The wheel showed the first file's options; skip files the pick doesn't apply to
@@ -372,6 +382,8 @@ namespace OgConverter
                 }
                 work.Add((file, parameters));
             }
+
+            if (work.Count > 0) RememberChoice(work[0].File, option, work[0].Parameters);
 
             // Newest first, like single jobs: insert in reverse so the batch reads top to bottom in drop order
             foreach (var f in Enumerable.Reverse(failed)) _history.Insert(0, f);
@@ -424,6 +436,13 @@ namespace OgConverter
 
             if (!settings.ShowToastOnComplete) return;
             ShowBatchSummary(option, total, results, DateTime.Now - started, toast);
+        }
+
+        /// <summary>Offers this choice again as Repeat the next time the same kind of file is dragged.</summary>
+        private void RememberChoice(string filePath, WheelItem option, ToolParameters? parameters)
+        {
+            WheelFavorites.Remember(filePath, option, parameters, _settingsService.Current);
+            _settingsService.SaveSettings(_settingsService.Current);
         }
 
         /// <summary>The batch toast's final state: counts, the first failure's reason, and the shared output folder.</summary>
@@ -668,8 +687,17 @@ namespace OgConverter
                     var opt = PlaygroundWheel.Items[idx];
                     string file = _playgroundLoadedFile;
                     OnCancelPlaygroundWheel(this, new RoutedEventArgs());
-                    await ProcessJobAsync(file, opt);
+                    await ProcessJobAsync(file, opt.Repeats?.Option ?? opt, collected: opt.Repeats?.Parameters);
                 }
+            };
+
+            PlaygroundWheel.MouseRightButtonUp += (s, e) =>
+            {
+                int idx = PlaygroundWheel.HoveredIndex;
+                if (idx < 0 || idx >= PlaygroundWheel.Items.Count || PlaygroundWheel.Items[idx].Repeats != null) return;
+                WheelFavorites.Toggle(PlaygroundWheel.Items[idx], _settingsService.Current);
+                OnFavoritesChanged();
+                e.Handled = true;
             };
         }
 
@@ -720,14 +748,10 @@ namespace OgConverter
             PlaygroundPrompt.Visibility = Visibility.Collapsed;
             PlaygroundWheelContainer.Visibility = Visibility.Visible;
 
-            var items = FormatRegistry.GetWheelItems(filePath, WheelMode.Convert);
-            PlaygroundWheel.Items = items;
-            PlaygroundWheel.CurrentMode = WheelMode.Convert;
-            PlaygroundWheel.HoveredIndex = -1;
-
-            PlaygroundWheel.SetFile(filePath, "Click an option");
-
-            PlaygroundInstructions.Text = $"{Path.GetFileName(filePath)}  ·  {items.Count} options. Click one to convert.";
+            // Folders only have the Actions wheel
+            _playgroundMode = Directory.Exists(filePath) ? WheelMode.Actions : WheelMode.Convert;
+            (_playgroundMode == WheelMode.Actions ? PlaygroundActions : PlaygroundConvert).IsChecked = true;
+            RefreshPlaygroundWheel();
         }
 
         private void OnCancelPlaygroundWheel(object sender, RoutedEventArgs e)
