@@ -5,7 +5,7 @@ What changed in each release. The release workflow copies a version's section in
 
 Before tagging `vX.Y.Z`, add a `## [X.Y.Z]` section at the top. The release fails if it's missing.
 
-## [Unreleased]
+## [1.13.0]
 
 - **Remove EXIF** now really removes the metadata: it used to report success but leave camera and GPS tags in JPEG,
   WebP and TIFF pictures. It takes them out at byte level without re-encoding, keeping orientation and colour profile;
