@@ -63,6 +63,8 @@ namespace OgConverter
             StateChanged += (_, _) => UpdateMaximizeState();
 
             Closing += MainWindow_Closing;
+            // Signing out or shutting down: really close, don't hide
+            Application.Current.SessionEnding += (_, _) => _exiting = true;
         }
 
         private bool _loadingSettings;
@@ -83,6 +85,7 @@ namespace OgConverter
             UpdateWheelScaleLabel(s.WheelScale);
             SoundFeedbackCheck.IsChecked = s.SoundFeedbackEnabled;
             CloseOnReleaseCheck.IsChecked = s.CloseWheelOnKeyRelease;
+            CloseToTrayCheck.IsChecked = s.CloseToTray;
             ShakeToOpenCheck.IsChecked = s.ShakeToOpenWheel;
             _hookService.ShakeToOpenWheel = s.ShakeToOpenWheel;
             ShakeSensitivitySlider.Value = s.ShakeSensitivity;
@@ -265,6 +268,8 @@ namespace OgConverter
                 WindowState = WindowState.Normal;
                 Activate();
             };
+            _trayService.PreviewWheelRequested += () => _overlay.ShowCentered(this, WheelMode.Convert);
+            _trayService.QuitRequested += Quit;
         }
 
         /// <summary>
@@ -790,8 +795,63 @@ namespace OgConverter
             Hide();
         }
 
+        private bool _exiting;
+        private bool _quitting;
+
+        /// <summary>Ends the app (not just this window), with settings saved and the hooks and tray icon removed.</summary>
+        internal void ExitApp()
+        {
+            _exiting = true;
+            Application.Current.Shutdown();
+        }
+
+        /// <summary>Quit from the tray menu, or closing the window with "keep running in the tray" off: asks first if jobs are running.</summary>
+        private async void Quit()
+        {
+            if (_quitting) return;
+            _quitting = true;
+            try
+            {
+                int running = _history.Count(j => j.IsRunning);
+                if (running > 0)
+                {
+                    string jobs = running == 1 ? "A job is still running" : $"{running} jobs are still running";
+                    var answer = MessageBox.Show($"{jobs}. Quit and stop {(running == 1 ? "it" : "them")}?", "Quit OG Converter", MessageBoxButton.OKCancel, MessageBoxImage.Question);
+                    if (answer != MessageBoxResult.OK) return;
+
+                    // Cancelling ends FFmpeg and removes its half-written file; other work can't be interrupted, so don't wait forever
+                    foreach (var job in _history.Where(j => j.IsRunning).ToList()) job.Cancel();
+                    for (int i = 0; i < 30 && _history.Any(j => j.IsRunning); i++) await Task.Delay(100);
+                }
+                ExitApp();
+            }
+            finally
+            {
+                _quitting = false;
+            }
+        }
+
+        /// <summary>Closing keeps the app in the tray, or the wheel would stop working without a word.</summary>
+        private void HideToTray()
+        {
+            Hide();
+            var settings = _settingsService.Current;
+            if (settings.TrayNoticeShown) return;
+            settings.TrayNoticeShown = true;
+            _settingsService.SaveSettings(settings);
+            _notifyService.ShowInfo("OG Converter is still running", "The wheel keeps working from the tray", "To quit, right-click the tray icon");
+        }
+
         private void MainWindow_Closing(object? sender, System.ComponentModel.CancelEventArgs e)
         {
+            if (!_exiting)
+            {
+                e.Cancel = true;
+                if (_settingsService.Current.CloseToTray) HideToTray();
+                else Dispatcher.BeginInvoke(Quit); // a window can't be closed again from inside Closing
+                return;
+            }
+
             // Clean up hooks and tray
             _settingsService.Flush();
             _hookService.Dispose();
@@ -810,6 +870,7 @@ namespace OgConverter
             s.OverwriteExisting = OverwriteCheck.IsChecked == true;
             s.SoundFeedbackEnabled = SoundFeedbackCheck.IsChecked == true;
             s.CloseWheelOnKeyRelease = CloseOnReleaseCheck.IsChecked == true;
+            s.CloseToTray = CloseToTrayCheck.IsChecked == true;
             s.ShakeToOpenWheel = ShakeToOpenCheck.IsChecked == true;
             _hookService.ShakeToOpenWheel = s.ShakeToOpenWheel;
             UpdateShakeSensitivityUi(s.ShakeSensitivity);

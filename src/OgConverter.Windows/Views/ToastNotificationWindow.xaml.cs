@@ -147,6 +147,19 @@ namespace OgConverter.Views
             if (!IsVisible) Show();
         }
 
+        /// <summary>A short message with nothing to open or cancel.</summary>
+        public void ShowInfo(string title, string text, string detail)
+        {
+            HideRunningParts();
+            SetStatus("\uE946", "AccentBrush", "AccentSubtleBrush");
+            TitleText.Text = title;
+            SubtitleText.Text = text;
+            MetricsText.Text = detail;
+            OpenFileBtn.Visibility = Visibility.Collapsed;
+            PlaceAndShow();
+            StartAutoClose(8);
+        }
+
         public void ShowJob(ConversionJob job)
         {
             _targetPath = job.TargetPath;

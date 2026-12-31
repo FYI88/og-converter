@@ -394,6 +394,13 @@ namespace OgConverter.Models
         public bool ShowToastOnComplete { get; set; } = true;
         /// <summary>Launch at sign-in, straight to the tray. Mirrors the HKCU Run entry, which is the source of truth.</summary>
         public bool StartWithWindows { get; set; } = false;
+
+        /// <summary>Closing the window hides it in the tray, so the wheel keeps working; Quit is in the tray icon's menu (Windows).</summary>
+        public bool CloseToTray { get; set; } = true;
+
+        /// <summary>The one-time "still running in the tray" notification was shown.</summary>
+        public bool TrayNoticeShown { get; set; } = false;
+
         public double WheelScale { get; set; } = 0.45;
         public bool SoundFeedbackEnabled { get; set; } = true;
 
