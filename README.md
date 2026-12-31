@@ -302,6 +302,7 @@ Open the dashboard from the tray or taskbar and pick **Settings**. Changes are s
 | **Wheel templates** | Template gallery | Pick OG Classic, Aqua, Graphite, Orbit or Neon Night (or a community one). **Add template…**, **Folder**, **Reload** and **Export** manage your own; you can also drop a `template.json`, folder, `.zip` or plugin `.dll` on the gallery |
 | **Output** | Save location | **Next to the original file**, or **a folder I choose** |
 | | Replace existing files | When off, a number is added instead (`photo_1.png`) |
+| | Remember recent activity | Keeps the names of the last 100 files on this PC after a restart (on by default). Turning it off, or **Clear** on Home, removes them. Copied text and passwords are never saved |
 | **Wheel** | Size | 40–135%. Small wheels show short labels or icons only |
 | | Close when the shortcut key is released | On: hold the key while you choose; letting go cancels. Off: the wheel stays open until you drop the file or press `Esc` |
 | | Sound feedback | A soft tick when moving between options and switching wheels |

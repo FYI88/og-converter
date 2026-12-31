@@ -342,7 +342,7 @@
                                                 </Border>
 
                                                 <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                                    <TextBlock Text="{Binding SourceFileName}" FontWeight="SemiBold" FontSize="12.5" TextTrimming="CharacterEllipsis" />
+                                                    <TextBlock Text="{Binding SourceFileName}" ToolTip="{Binding HistoryTip}" FontWeight="SemiBold" FontSize="12.5" TextTrimming="CharacterEllipsis" />
                                                     <StackPanel Orientation="Horizontal" Margin="0,3,0,0">
                                                         <Border Background="{DynamicResource SurfaceRaisedBrush}" CornerRadius="3" Padding="5,0" Margin="0,0,6,0">
                                                             <TextBlock Text="{Binding TargetFormat}" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" />
@@ -540,6 +540,21 @@
                                     <TextBlock Text="When off, a number is added instead (photo_1.png)" Style="{StaticResource Caption}" Margin="0,2,0,0" />
                                 </StackPanel>
                                 <CheckBox x:Name="OverwriteCheck" Grid.Column="2" Style="{StaticResource ToggleSwitch}" IsChecked="False" VerticalAlignment="Center"
+                                          Checked="OnSettingChanged" Unchecked="OnSettingChanged" />
+                            </Grid>
+                            <Border Style="{StaticResource RowDivider}" />
+                            <Grid Style="{StaticResource SettingRow}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="32" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="&#xE81C;" Style="{StaticResource Icon}" HorizontalAlignment="Left" />
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                    <TextBlock Text="Remember recent activity" FontWeight="SemiBold" />
+                                    <TextBlock Text="Keeps the names of the last 100 files on this PC after a restart. Turning it off, or Clear on Home, removes them." Style="{StaticResource Caption}" Margin="0,2,24,0" />
+                                </StackPanel>
+                                <CheckBox x:Name="KeepHistoryCheck" Grid.Column="2" Style="{StaticResource ToggleSwitch}" IsChecked="True" VerticalAlignment="Center"
                                           Checked="OnSettingChanged" Unchecked="OnSettingChanged" />
                             </Grid>
                         </StackPanel>

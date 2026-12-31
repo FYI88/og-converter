@@ -29,6 +29,11 @@ namespace OgConverter
         private readonly DragProbeWindow _dragProbe;
 
         private readonly ObservableCollection<ConversionJob> _history = new();
+        private readonly HistoryStore _historyStore = new(HistoryPath);
+        private readonly System.Windows.Threading.DispatcherTimer _historySaveTimer = new() { Interval = TimeSpan.FromMilliseconds(400) };
+
+        /// <summary>Where Recent activity is kept; the snapshot renderer points it elsewhere, away from the user's own.</summary>
+        internal static string HistoryPath { get; set; } = HistoryStore.DefaultPath;
         private string? _playgroundLoadedFile;
 
         public MainWindow()
@@ -48,6 +53,7 @@ namespace OgConverter
             _dragProbe = new DragProbeWindow();
 
             HistoryList.ItemsSource = _history;
+            SetupHistory();
 
             LoadSettingsIntoUi();
             CheckFFmpegStatus();
@@ -65,6 +71,31 @@ namespace OgConverter
             Closing += MainWindow_Closing;
         }
 
+        /// <summary>Brings back the last session's Recent activity, then saves it shortly after each change.</summary>
+        private void SetupHistory()
+        {
+            if (_settingsService.Current.KeepHistory)
+            {
+                foreach (var job in _historyStore.Load()) _history.Add(job);
+                if (_history.Count > 0) EmptyHistoryNotice.Visibility = Visibility.Collapsed;
+            }
+            _historySaveTimer.Tick += (_, _) => FlushHistory();
+            _history.CollectionChanged += (_, _) =>
+            {
+                _historySaveTimer.Stop();
+                _historySaveTimer.Start();
+            };
+        }
+
+        /// <summary>Writes pending changes now; with the setting off, nothing stays on the disk.</summary>
+        private void FlushHistory()
+        {
+            if (!_historySaveTimer.IsEnabled) return;
+            _historySaveTimer.Stop();
+            if (_settingsService.Current.KeepHistory) _historyStore.Save(_history);
+            else _historyStore.Delete();
+        }
+
         private bool _loadingSettings;
 
         private void LoadSettingsIntoUi()
@@ -78,6 +109,7 @@ namespace OgConverter
             CustomDirBox.Text = s.CustomOutputDirectory;
             ShowToastCheck.IsChecked = s.ShowToastOnComplete;
             OverwriteCheck.IsChecked = s.OverwriteExisting;
+            KeepHistoryCheck.IsChecked = s.KeepHistory;
 
             WheelScaleSlider.Value = s.WheelScale;
             UpdateWheelScaleLabel(s.WheelScale);
@@ -795,6 +827,7 @@ namespace OgConverter
             _trayService.Dispose();
             _dragProbe.Close();
             _overlay.Close();
+            FlushHistory();
         }
 
         private void OnSettingChanged(object sender, RoutedEventArgs e)
@@ -805,6 +838,11 @@ namespace OgConverter
             s.SaveInSameDirectory = SaveSameDirRadio.IsChecked == true;
             s.ShowToastOnComplete = ShowToastCheck.IsChecked == true;
             s.OverwriteExisting = OverwriteCheck.IsChecked == true;
+            if (s.KeepHistory != (KeepHistoryCheck.IsChecked == true))
+            {
+                s.KeepHistory = !s.KeepHistory;
+                _historySaveTimer.Start(); // saves the current list, or removes the file
+            }
             s.SoundFeedbackEnabled = SoundFeedbackCheck.IsChecked == true;
             s.CloseWheelOnKeyRelease = CloseOnReleaseCheck.IsChecked == true;
             s.ShakeToOpenWheel = ShakeToOpenCheck.IsChecked == true;
@@ -885,11 +923,14 @@ namespace OgConverter
 
         private void OnOpenHistoryFileClick(object sender, RoutedEventArgs e)
         {
-            if (sender is Button btn && btn.Tag is string path && File.Exists(path))
-            {
-                Process.Start(new ProcessStartInfo(path) { UseShellExecute = true });
-            }
+            if (sender is not Button { Tag: string path }) return;
+            if (File.Exists(path) || Directory.Exists(path)) Process.Start(new ProcessStartInfo(path) { UseShellExecute = true });
+            else ShowMissingFile(path);
         }
+
+        /// <summary>Entries from earlier sessions can point to files that are gone by now.</summary>
+        private void ShowMissingFile(string path) =>
+            MessageBox.Show(this, $"This file has been moved, renamed or deleted:\n{path}", "OG Converter", MessageBoxButton.OK, MessageBoxImage.Information);
 
         private void OnOpenHistoryFolderClick(object sender, RoutedEventArgs e)
         {
@@ -902,6 +943,10 @@ namespace OgConverter
                 else if (Directory.Exists(path))
                 {
                     Process.Start(new ProcessStartInfo(path) { UseShellExecute = true });
+                }
+                else
+                {
+                    ShowMissingFile(path);
                 }
             }
         }
