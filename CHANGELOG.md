@@ -5,7 +5,7 @@ What changed in each release. The release workflow copies a version's section in
 
 Before tagging `vX.Y.Z`, add a `## [X.Y.Z]` section at the top. The release fails if it's missing.
 
-## [Unreleased]
+## [1.13.1]
 
 - **Trimmed, rotated and subtitled videos**: converting between MP4, MOV and MKV no longer brings back footage that was
   trimmed off, leaves a rotated video sideways or drops the subtitles in an MKV. These videos are re-encoded again
