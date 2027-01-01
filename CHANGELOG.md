@@ -5,6 +5,17 @@ What changed in each release. The release workflow copies a version's section in
 
 Before tagging `vX.Y.Z`, add a `## [X.Y.Z]` section at the top. The release fails if it's missing.
 
+## [Unreleased]
+
+- **Trimmed, rotated and subtitled videos**: converting between MP4, MOV and MKV no longer brings back footage that was
+  trimmed off, leaves a rotated video sideways or drops the subtitles in an MKV. These videos are re-encoded again
+  instead of copied. If you shared a video converted with 1.13.0 after trimming it, convert and share it again.
+- **Transparent WebP to JPG** now gets the white background on every PC; on some it was still black.
+- **Remove EXIF** no longer crashes or hangs on TIFF files made to cause trouble, and says so when it can't clean a
+  BigTIFF picture instead of reporting success.
+
+Fixed by Dr-At0mic.
+
 ## [1.13.0]
 
 - **Remove EXIF** now really removes the metadata: it used to report success but leave camera and GPS tags in JPEG,
